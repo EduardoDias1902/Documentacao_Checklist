@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Checklist API — Guia do Usuário</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#fbfaf7;
+    --surface:#ffffff;
+    --border:#e8e5de;
+    --border-soft:#f0eee8;
+    --text:#2e2c27;
+    --text-soft:#6f6a60;
+    --text-faint:#9a948a;
+    --sans:'Inter',system-ui,-apple-system,sans-serif;
+    --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+
+    --tpl:#2563eb;   --tpl-bg:#eef3ff;
+    --win:#0d9488;   --win-bg:#e8f7f4;
+    --exec:#7c3aed;  --exec-bg:#f3eeff;
+    --iss:#d97706;   --iss-bg:#fef3e2;
+
+    --c-draft:#8a8478;     --c-draft-bg:#efece5;
+    --c-active:#15803d;    --c-active-bg:#e3f6e9;
+    --c-inactive:#6b7280;  --c-inactive-bg:#eceef1;
+    --c-submitted:#2563eb; --c-submitted-bg:#eaf1ff;
+    --c-canceled:#b91c1c;  --c-canceled-bg:#fdeaea;
+    --c-open:#b45309;      --c-open-bg:#fef3e2;
+    --c-resolved:#15803d;  --c-resolved-bg:#e3f6e9;
+    --c-compliant:#15803d; --c-compliant-bg:#e3f6e9;
+    --c-noncompliant:#b91c1c; --c-noncompliant-bg:#fdeaea;
+
+    --m-get:#1d6fd6;   --m-get-bg:#e8f0fd;
+    --m-post:#15803d;  --m-post-bg:#e3f6e9;
+    --m-patch:#b45309; --m-patch-bg:#fef3e2;
+    --m-put:#7c3aed;   --m-put-bg:#f3eeff;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--sans);
+    font-size:15px;
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--tpl); text-decoration:none;}
+  a:hover{text-decoration:underline;}
+
+  .shell{
+    max-width:1280px;
+    margin:0 auto;
+    padding:36px 28px 100px;
+    display:grid;
+    grid-template-columns:240px 1fr;
+    gap:48px;
+  }
+  @media (max-width:880px){
+    .shell{grid-template-columns:1fr; padding:20px 16px 60px;}
+    nav.toc{display:none;}
+  }
+
+  /* ---------- Sidebar / TOC ---------- */
+  nav.toc{
+    position:sticky;
+    top:28px;
+    align-self:start;
+    font-size:13.5px;
+  }
+  nav.toc .toc-title{
+    font-size:11px;
+    font-weight:700;
+    letter-spacing:.08em;
+    color:var(--text-faint);
+    text-transform:uppercase;
+    margin-bottom:10px;
+  }
+  nav.toc ul{list-style:none; margin:0 0 22px 0; padding:0;}
+  nav.toc li{margin:0;}
+  nav.toc a{
+    display:block;
+    color:var(--text-soft);
+    padding:6px 10px;
+    border-left:2px solid transparent;
+    border-radius:0 6px 6px 0;
+  }
+  nav.toc a:hover{
+    background:var(--border-soft);
+    color:var(--text);
+    text-decoration:none;
+  }
+  nav.toc .tag-dot{
+    display:inline-block;width:7px;height:7px;border-radius:50%;
+    margin-right:8px; vertical-align:middle;
+  }
+
+  /* ---------- Header / Hero ---------- */
+  header.hero{
+    border-bottom:1px solid var(--border);
+    padding-bottom:28px;
+    margin-bottom:40px;
+  }
+  .eyebrow{
+    font-size:11.5px; font-weight:700; letter-spacing:.1em;
+    color:var(--tpl); text-transform:uppercase; margin-bottom:10px;
+  }
+  header.hero h1{
+    font-size:34px; font-weight:800; margin:0 0 8px 0; letter-spacing:-.01em;
+  }
+  header.hero p.lead{
+    font-size:16px; color:var(--text-soft); max-width:680px; margin:0 0 18px 0;
+  }
+  .badge-row{display:flex; flex-wrap:wrap; gap:8px;}
+  .pill{
+    font-family:var(--mono); font-size:11.5px; font-weight:500;
+    padding:4px 10px; border-radius:20px;
+    background:var(--surface); border:1px solid var(--border);
+    color:var(--text-soft);
+  }
+
+  /* ---------- Section scaffolding ---------- */
+  section{margin-bottom:52px;}
+  section h2{
+    font-size:22px; font-weight:800; margin:0 0 6px 0; letter-spacing:-.01em;
+    display:flex; align-items:center; gap:10px;
+  }
+  section .section-sub{
+    color:var(--text-soft); font-size:14px; margin:0 0 20px 0; max-width:680px;
+  }
+  .num-tag{
+    font-family:var(--mono); font-size:12px; font-weight:600;
+    color:var(--text-faint); border:1px solid var(--border);
+    border-radius:6px; padding:2px 7px;
+  }
+
+  /* ---------- Generic card ---------- */
+  .card{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:18px 20px;
+    margin-bottom:14px;
+  }
+  .card-accent{border-left:4px solid var(--accent,#ccc);}
+  .card h3{margin:0 0 8px 0; font-size:15.5px; font-weight:700;}
+  .card p{margin:0 0 8px 0; color:var(--text-soft);}
+  .card ul{margin:8px 0 0 0; padding-left:20px; color:var(--text-soft);}
+  .card li{margin-bottom:4px;}
+
+  /* ---------- Two column grid ---------- */
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+  @media (max-width:700px){.grid2{grid-template-columns:1fr;}}
+
+  /* ---------- Role table ---------- */
+  table{width:100%; border-collapse:collapse; font-size:14px;}
+  th,td{text-align:left; padding:10px 12px; border-bottom:1px solid var(--border-soft);}
+  th{font-size:11.5px; text-transform:uppercase; letter-spacing:.05em; color:var(--text-faint); font-weight:700;}
+  tr:last-child td{border-bottom:none;}
+  .role-table-wrap{background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:6px 14px; overflow-x:auto;}
+
+  .role-pill{
+    display:inline-block; font-family:var(--mono); font-size:11.5px; font-weight:600;
+    padding:3px 9px; border-radius:6px;
+  }
+  .r-student{background:#eceef1; color:#52555c;}
+  .r-rep{background:var(--exec-bg); color:var(--exec);}
+  .r-teacher{background:#f1e9ff; color:#6d28d9;}
+  .r-senai{background:var(--tpl-bg); color:var(--tpl);}
+  .r-weg{background:var(--win-bg); color:var(--win);}
+  .r-admin{background:#f1f0ee; color:#767066;}
+
+  /* ---------- Status pill ---------- */
+  .status{
+    display:inline-block; font-family:var(--mono); font-weight:600; font-size:11.5px;
+    padding:3px 9px; border-radius:6px;
+  }
+  .s-draft{background:var(--c-draft-bg); color:var(--c-draft);}
+  .s-active{background:var(--c-active-bg); color:var(--c-active);}
+  .s-inactive{background:var(--c-inactive-bg); color:var(--c-inactive);}
+  .s-submitted{background:var(--c-submitted-bg); color:var(--c-submitted);}
+  .s-canceled{background:var(--c-canceled-bg); color:var(--c-canceled);}
+  .s-open{background:var(--c-open-bg); color:var(--c-open);}
+  .s-resolved{background:var(--c-resolved-bg); color:var(--c-resolved);}
+  .s-compliant{background:var(--c-compliant-bg); color:var(--c-compliant);}
+  .s-noncompliant{background:var(--c-noncompliant-bg); color:var(--c-noncompliant);}
+
+  /* ---------- Flow diagram ---------- */
+  .flow{
+    display:flex; flex-wrap:wrap; gap:0; align-items:stretch;
+    background:var(--surface); border:1px solid var(--border); border-radius:10px;
+    padding:20px; margin-bottom:14px;
+  }
+  .flow-step{
+    flex:1; min-width:140px; padding:6px 16px; position:relative;
+  }
+  .flow-step .fnum{
+    font-family:var(--mono); font-size:11px; color:var(--text-faint); margin-bottom:4px; display:block;
+  }
+  .flow-step strong{display:block; font-size:14px; margin-bottom:3px;}
+  .flow-step span.desc{font-size:12.5px; color:var(--text-soft);}
+  .flow-arrow{
+    display:flex; align-items:center; justify-content:center;
+    color:var(--text-faint); font-size:18px; padding:0 4px;
+  }
+  @media (max-width:760px){
+    .flow{flex-direction:column;}
+    .flow-arrow{transform:rotate(90deg); padding:6px 0;}
+  }
+
+  /* ---------- Endpoint card ---------- */
+  .endpoint{
+    background:var(--surface); border:1px solid var(--border); border-radius:10px;
+    margin-bottom:14px; overflow:hidden;
+  }
+  .endpoint-head{
+    display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+    padding:14px 18px; border-bottom:1px solid var(--border-soft);
+  }
+  .method{
+    font-family:var(--mono); font-weight:700; font-size:12px;
+    padding:3px 9px; border-radius:6px; letter-spacing:.02em;
+  }
+  .m-get{background:var(--m-get-bg); color:var(--m-get);}
+  .m-post{background:var(--m-post-bg); color:var(--m-post);}
+  .m-patch{background:var(--m-patch-bg); color:var(--m-patch);}
+  .m-put{background:var(--m-put-bg); color:var(--m-put);}
+  .endpoint-path{font-family:var(--mono); font-size:13.5px; font-weight:600;}
+  .endpoint-title{margin-left:auto; font-size:12.5px; color:var(--text-soft); font-weight:500;}
+  .endpoint-body{padding:14px 18px;}
+  .endpoint-body p{margin:0 0 10px 0; color:var(--text-soft); font-size:14px;}
+  .endpoint-cols{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+  @media (max-width:700px){.endpoint-cols{grid-template-columns:1fr;}}
+  .endpoint-cols h4{
+    font-size:11px; text-transform:uppercase; letter-spacing:.06em;
+    color:var(--text-faint); margin:0 0 6px 0; font-weight:700;
+  }
+  pre{
+    background:#2b2924; color:#e9e5da; font-family:var(--mono); font-size:12.5px;
+    padding:12px 14px; border-radius:8px; overflow-x:auto; margin:0; line-height:1.5;
+  }
+  code.inline{
+    font-family:var(--mono); font-size:12.5px; background:var(--border-soft);
+    padding:1px 6px; border-radius:4px;
+  }
+  .resp-list{display:flex; flex-direction:column; gap:5px; margin-top:2px;}
+  .resp-row{display:flex; gap:8px; align-items:baseline; font-size:13px;}
+  .resp-code{
+    font-family:var(--mono); font-weight:700; font-size:12px; min-width:34px;
+  }
+  .rc-2{color:var(--c-active);} .rc-4{color:var(--c-open);} .rc-5{color:var(--c-canceled);}
+
+  /* ---------- Rule grid card ---------- */
+  .rule-card{
+    background:var(--surface); border:1px solid var(--border); border-radius:10px;
+    padding:14px 16px;
+  }
+  .rule-card .rule-icon{font-size:12px; font-family:var(--mono); color:var(--text-faint); margin-bottom:6px; display:block;}
+  .rule-card h4{margin:0 0 6px 0; font-size:14px; font-weight:700;}
+  .rule-card p{margin:0; font-size:13.3px; color:var(--text-soft);}
+
+  /* ---------- Quick reference table ---------- */
+  .ref-wrap{background:var(--surface); border:1px solid var(--border); border-radius:10px; overflow-x:auto;}
+  .ref-wrap table{font-size:13px;}
+  .ref-wrap td, .ref-wrap th{padding:9px 14px;}
+  .mod-tag{font-family:var(--mono); font-size:11px; font-weight:600; padding:2px 8px; border-radius:5px;}
+  .mt-tpl{background:var(--tpl-bg); color:var(--tpl);}
+  .mt-win{background:var(--win-bg); color:var(--win);}
+  .mt-exec{background:var(--exec-bg); color:var(--exec);}
+  .mt-iss{background:var(--iss-bg); color:var(--iss);}
+
+  footer{
+    border-top:1px solid var(--border); padding-top:22px; margin-top:40px;
+    color:var(--text-faint); font-size:12.5px;
+  }
+  footer .team{color:var(--text-soft);}
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- ============ SIDEBAR / TOC ============ -->
+  <nav class="toc">
+    <div class="toc-title">Conteúdo</div>
+    <ul>
+      <li><a href="#visao-geral"><span class="tag-dot" style="background:var(--text-faint)"></span>Visão geral</a></li>
+      <li><a href="#perfis"><span class="tag-dot" style="background:var(--text-faint)"></span>Perfis &amp; permissões</a></li>
+      <li><a href="#auth"><span class="tag-dot" style="background:var(--text-faint)"></span>Autenticação</a></li>
+      <li><a href="#fluxo"><span class="tag-dot" style="background:var(--text-faint)"></span>Fluxo geral</a></li>
+    </ul>
+    <div class="toc-title">Módulos</div>
+    <ul>
+      <li><a href="#templates"><span class="tag-dot" style="background:var(--tpl)"></span>Templates</a></li>
+      <li><a href="#janelas"><span class="tag-dot" style="background:var(--win)"></span>Janelas de envio</a></li>
+      <li><a href="#execucoes"><span class="tag-dot" style="background:var(--exec)"></span>Execuções</a></li>
+      <li><a href="#pendencias"><span class="tag-dot" style="background:var(--iss)"></span>Pendências</a></li>
+    </ul>
+    <div class="toc-title">Referência</div>
+    <ul>
+      <li><a href="#regras">Regras de negócio</a></li>
+      <li><a href="#erros">Erros &amp; status HTTP</a></li>
+      <li><a href="#endpoints">Tabela de endpoints</a></li>
+    </ul>
+  </nav>
+
+  <!-- ============ MAIN CONTENT ============ -->
+  <main>
+
+    <header class="hero">
+      <div class="eyebrow">Portal Conecta · WEG SENAI</div>
+      <h1>Checklist API — Guia do Usuário</h1>
+      <p class="lead">Como funciona o serviço de checklists de sala (templates, execuções, janelas de envio e pendências) e o passo a passo de cada operação disponível hoje na API.</p>
+      <div class="badge-row">
+        <span class="pill">Java 21</span>
+        <span class="pill">Spring Boot 4.0.6</span>
+        <span class="pill">PostgreSQL</span>
+        <span class="pill">v0.1.0</span>
+        <span class="pill">Auth: Hub JWT (HS256)</span>
+      </div>
+    </header>
+
+    <!-- ============ VISÃO GERAL ============ -->
+    <section id="visao-geral">
+      <h2><span class="num-tag">01</span>Visão geral</h2>
+      <p class="section-sub">O que o serviço faz e onde ele se encaixa no ecossistema Portal Conecta.</p>
+
+      <div class="card card-accent" style="--accent:var(--tpl)">
+        <h3>O que é o Checklist API</h3>
+        <p>Serviço responsável pela verificação de conformidade de salas de aula: templates de checklist, execuções preenchidas por turma, cálculo de conformidade e abertura de pendências quando algo é encontrado fora do padrão.</p>
+      </div>
+
+      <div class="grid2">
+        <div class="card">
+          <h3>O que o Checklist API possui</h3>
+          <ul>
+            <li>Dados de checklist (templates, execuções, respostas, pendências)</li>
+            <li>Regras de negócio do módulo (conformidade, duplicidade, janelas)</li>
+            <li>Validação local do token emitido pelo Hub</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>O que pertence ao Hub</h3>
+          <ul>
+            <li>Usuários, autenticação e emissão de token</li>
+            <li>Turmas, cursos e salas (consultados via integração HTTP)</li>
+            <li>Papéis globais e vínculo de turma do usuário</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PERFIS ============ -->
+    <section id="perfis">
+      <h2><span class="num-tag">02</span>Perfis &amp; permissões</h2>
+      <p class="section-sub">O acesso é definido pelo <code class="inline">userType</code> global do token e, quando aplicável, pelo <code class="inline">role</code> da turma específica.</p>
+
+      <div class="role-table-wrap">
+        <table>
+          <tr><th>Perfil</th><th>O que pode fazer no Checklist</th></tr>
+          <tr><td><span class="role-pill r-rep">REPRESENTATIVE</span></td><td>Criar, responder e cancelar execuções apenas da própria turma.</td></tr>
+          <tr><td><span class="role-pill r-teacher">TEACHER</span></td><td>Criar, responder e cancelar execuções das turmas em que está vinculado como professor.</td></tr>
+          <tr><td><span class="role-pill r-senai">SENAI</span></td><td>Gerenciar templates (criar/editar/ativar/versionar), configurar janelas de envio, ver dashboards, editar execuções já enviadas e resolver pendências.</td></tr>
+          <tr><td><span class="role-pill r-weg">WEG</span></td><td>Mesmas permissões de gestão que <span class="role-pill r-senai" style="margin:0 2px">SENAI</span>, dentro do escopo WEG.</td></tr>
+          <tr><td><span class="role-pill r-student">STUDENT</span></td><td>Sem acesso operacional, exceto se também tiver o papel <code class="inline">REPRESENTATIVE</code> em alguma turma.</td></tr>
+          <tr><td><span class="role-pill r-admin">ADMIN</span></td><td>Permissões administrativas do Hub; nenhum acesso operacional ao Checklist por padrão.</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <!-- ============ AUTENTICAÇÃO ============ -->
+    <section id="auth">
+      <h2><span class="num-tag">03</span>Autenticação</h2>
+      <p class="section-sub">Todo endpoint protegido exige o token emitido pelo Hub. A API nunca recebe o <code class="inline">userId</code> no corpo da requisição — o usuário autenticado vem sempre do token.</p>
+
+      <div class="endpoint-cols" style="margin-bottom:14px;">
+        <div class="card" style="margin-bottom:0;">
+          <h3>Header obrigatório</h3>
+          <pre>Authorization: Bearer &lt;hub-token&gt;</pre>
+        </div>
+        <div class="card" style="margin-bottom:0;">
+          <h3>Claims esperadas no token</h3>
+          <pre>{
+  "jti": "...",
+  "sub": "&lt;uuid do usuário&gt;",
+  "userType": "TEACHER",
+  "classes": [
+    { "classId": "&lt;uuid&gt;", "role": "TEACHER" }
+  ],
+  "iat": ...,
+  "exp": ...
+}</pre>
+        </div>
+      </div>
+      <div class="card">
+        <p style="margin:0">Sem token → <span class="status s-canceled">401</span>&nbsp;&nbsp;Token válido mas sem permissão → <span class="status s-open">403</span></p>
+      </div>
+    </section>
+
+    <!-- ============ FLUXO GERAL ============ -->
+    <section id="fluxo">
+      <h2><span class="num-tag">04</span>Fluxo geral</h2>
+      <p class="section-sub">Caminho completo de uma sala sendo verificada, do template até a pendência resolvida.</p>
+
+      <div class="flow">
+        <div class="flow-step">
+          <span class="fnum">PASSO 1</span>
+          <strong>Template criado</strong>
+          <span class="desc">SENAI/WEG monta as seções e itens do checklist.</span>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">
+          <span class="fnum">PASSO 2</span>
+          <strong>Template ativado</strong>
+          <span class="desc">Status DRAFT → ACTIVE. Fica disponível para uso.</span>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">
+          <span class="fnum">PASSO 3</span>
+          <strong>Rascunho criado</strong>
+          <span class="desc">Representante/professor inicia a execução (DRAFT).</span>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">
+          <span class="fnum">PASSO 4</span>
+          <strong>Respostas enviadas</strong>
+          <span class="desc">Submit calcula o score e vira SUBMITTED.</span>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">
+          <span class="fnum">PASSO 5</span>
+          <strong>Pendência aberta</strong>
+          <span class="desc">Toda resposta NON_COMPLIANT gera uma issue.</span>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:0;">
+        <p style="margin:0">Em paralelo, SENAI/WEG pode configurar uma <strong>janela de envio</strong> por turma e tipo de checklist — fora do horário liberado, criação e submissão são bloqueadas.</p>
+      </div>
+    </section>
+
+    <!-- ============ MÓDULO: TEMPLATES ============ -->
+    <section id="templates">
+      <h2><span class="num-tag">05</span><span style="color:var(--tpl)">●</span> Templates de checklist</h2>
+      <p class="section-sub">Define a estrutura (seções e itens) que será usada nas execuções. Acesso restrito a <span class="role-pill r-senai">SENAI</span> e <span class="role-pill r-weg">WEG</span>.</p>
+
+      <div class="card card-accent" style="--accent:var(--tpl)">
+        <h3>Ciclo de status</h3>
+        <p style="margin:0">
+          <span class="status s-draft">DRAFT</span> → editável e ativável
+          &nbsp;·&nbsp; <span class="status s-active">ACTIVE</span> → em uso, pode gerar nova versão
+          &nbsp;·&nbsp; <span class="status s-inactive">INACTIVE</span> → substituído por uma versão mais nova
+        </p>
+      </div>
+
+      <div class="grid2">
+        <div class="rule-card">
+          <span class="rule-icon">passo a passo</span>
+          <h4>1. Criar o template</h4>
+          <p>Informe sala, título e o <code class="inline">schemaJson</code> com as seções e itens. Nasce em <span class="status s-draft">DRAFT</span>, versão 1.</p>
+        </div>
+        <div class="rule-card">
+          <span class="rule-icon">passo a passo</span>
+          <h4>2. Editar enquanto for rascunho</h4>
+          <p>Título, descrição e schema podem ser ajustados livremente — só funciona com status <span class="status s-draft">DRAFT</span>.</p>
+        </div>
+        <div class="rule-card">
+          <span class="rule-icon">passo a passo</span>
+          <h4>3. Ativar</h4>
+          <p>Muda para <span class="status s-active">ACTIVE</span>. Qualquer outra versão ativa do mesmo grupo é automaticamente marcada <span class="status s-inactive">INACTIVE</span>.</p>
+        </div>
+        <div class="rule-card">
+          <span class="rule-icon">passo a passo</span>
+          <h4>4. Nova versão</h4>
+          <p>A partir de um template <span class="status s-active">ACTIVE</span>, cria uma cópia em <span class="status s-draft">DRAFT</span> com versão +1, preservando o histórico.</p>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:6px;">
+        <h3>Estrutura do <code class="inline">schemaJson</code></h3>
+        <p>Chaves de seção e de item devem ser únicas e estáveis — são usadas depois para casar com as respostas no envio.</p>
+        <pre>{
+  "sections": [
+    {
+      "key": "estrutura",
+      "title": "Estrutura",
+      "order": 1,
+      "items": [
+        { "key": "quadro", "title": "Quadro em bom estado?", "required": true, "order": 1 },
+        { "key": "iluminacao", "title": "Iluminação adequada?", "required": true, "order": 2 }
+      ]
+    }
+  ]
+}</pre>
+      </div>
+
+      <!-- Endpoints -->
+      <div class="endpoint">
+        <div class="endpoint-head">
+          <span class="method m-post">POST</span>
+          <span class="endpoint-path">/api/checklist-templates</span>
+          <span class="endpoint-title">Criar template</span>
+        </div>
+        <div class="endpoint-body">
+          <p>Cria um novo template em <span class="status s-draft">DRAFT</span>, versão 1.</p>
+          <div class="resp-list">
+            <div class="resp-row"><span class="resp-code rc-2">201</span> Template criado</div>
+            <div class="resp-row"><span class="resp-code rc-4">400</span> Dados inválidos no corpo</div>
+            <div class="resp-row"><span class="resp-code rc-4">403</span> Usuário sem permissão de gestão</div>
+            <div class="resp-row"><span class="resp-code rc-4">409</span> Conflito de integridade</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-head">
+          <span class="method m-patch">PATCH</span>
+          <span class="endpoint-path">/api/checklist-templates/{templateId}/activate</span>
+          <span class="endpoint-title">Ativar template</span>
+        </div>
+        <div class="endpoint-body">
+          <p>Exige status atual <span class="status s-draft">DRAFT</span>.</p>
+          <div class="resp-list">
+            <div class="resp-row"><span class="resp-code rc-2">200</span> Ativado</div>
+            <div class="resp-row"><span class="resp-code rc-4">404</span> Template não encontrado</div>
+            <div class="resp-row"><span class="resp-code rc-4">409</span> Já ativo ou status incompatível</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-head">
+          <span class="method m-patch">PATCH</span>
+          <span class="endpoint-path">/api/checklist-templates/{templateId}</span>
+          <span class="endpoint-title">Editar template</span>
+        </div>
+        <div class="endpoint-body">
+          <p>Atualização parcial — campos omitidos mantêm o valor atual. Exige status <span class="status s-draft">DRAFT</span>.</p>
+          <div class="resp-list">
+            <div class="resp-row"><span class="resp-code rc-2">200</span> Atualizado</div>
+            <div class="resp-row"><span class="resp-code rc-4">404</span> Não encontrado</div>
+            <div class="resp-row"><span class="resp-code rc-4">422</span> Template não está em DRAFT</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-head">
+          <span class="method m-post">POST</span>
+          <span class="endpoint-path">/api/checklist-templates/{templateId}/new-version</span>
+          <span class="endpoint-title">Criar nova versão</span>
+        </div>
+        <div class="endpoint-body">
+          <p>Exige status atual <span class="status s-active">ACTIVE</span> no template de origem.</p>
+          <div class="resp-list">
+            <div class="resp-row"><span class="resp-code rc-2">201</span> Nova versão criada (DRAFT)</div>
+            <div class="resp-row"><span class="resp-code rc-4">422</span> Template não está ACTIVE</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-head">
+          <span class="method m-get">GET</span>
+          <span class="endpoint-path">/api/checklist-templates/{templateId}</span>
+          <span class="endpoint-title">Buscar por ID</span>
+        </div>
+        <div class="endpoint-body"><p style="margin:0">Retorna os dados completos de um template, incluindo schema.</p></div>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-head">
+          <span class="method m-get">GET</span>
+          <span class="endpoint-path">/api/checklist-templates</span>
+          <span class="endpoint-title">Listar todos</span>
+        </div>
+        <div class="endpoint-body"><p style="margin:0">Retorna todos os templates cadastrados (pode ser uma lista vazia).</p></div>
+      </div>
+    </section>
+
+    <!-- ============ MÓDULO: JANELAS ============ -->
+    <section id="janelas">
+      <h2><span class="num-tag">06</span><span style="color:var(--win)">●</span> Janelas de envio</h2>
+      <p class="section-sub">Restringe o horário em que uma turma pode criar ou enviar um tipo específico de checklist. Quando não existe janela configurada, não há restrição. Apenas <span class="role-pill r-senai">SENAI</span>/<span class="role-pill r-weg">WEG</span> configuram.</p>
+
+      <div class="grid2">
+        <div class="rule-card">
+          <span class="rule-icon">como funciona</span>
+          <h4>Horário de abertura + duração</h4>
+          <p>A janela é definida por <code class="inline">openAt</code> (HH:mm) e <code class="inline">durationMinutes</code>. Fora desse intervalo, criar ou enviar o checklist é bloqueado.</p>
+        </div>
+        <div class="rule-card">
+          <span class="rule-icon">como funciona</span>
+          <h4>Não pode cruzar a meia-noite</h4>
+          <p>O fechamento (<code class="inline">openAt + duration</code>) precisa cair no mesmo dia. A turma precisa ter turno (<code class="inline">shift</code>) informado pelo Hub.</p>
+        </div>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-head">
+          <span class="method m-put">PUT</span>
+          <span class="endpoint-path">/api/submission-windows/classes/{classId}/{checklistType}</span>
+          <span class="endpoint-title">Criar ou atualizar janela</span>
+        </div>
+        <div class="endpoint-body">
+          <p>Faz upsert: cria se não existir, atualiza se já existir para a combinação turma + tipo.</p>
+          <div class="resp-list">
+            <div class="resp-row"><span class="resp-code rc-4">403</span> Apenas SENAI/WEG configuram</div>
+            <div class="resp-row"><span class="resp-code rc-4">404</span> Turma não encontrada no Hub</div>
+          </div>
+        </div>
+      </div>
+      <div class="endpoint">
+        <div class="endpoint-head">
+          <span class="method m-get">GET</span>
+          <span class="endpoint-path">/api/submission-windows</span>
+          <span class="endpoint-title">Listar todas</span>
+        </div>
+        <div class="endpoint-body"><p style="margin:0">Todas as janelas configuradas, ordenadas por turma e tipo.</p></div>
+      </div>
+      <div class="endpoint">
+        <div class="endpoint-head">
+          <span class="method m-get">GET</span>
+          <span class="endpoint-path">/api/submission-windows/classes/{classId}</span>
+          <span class="endpoint-title">Listar por turma</span>
+        </div>
+        <div class="endpoint-body"><p style="margin:0">Janelas configuradas apenas para a turma informada.</p></div>
+      </div>
+    </section>
+
+    <!-- ============ MÓDULO: EXECUÇÕES ============ -->
+    <section id="execucoes">
+      <h2><span class="num-tag">07</span><span style="color:var(--exec)">●</span> Execuções de checklist</h2>
+      <p class="section-sub">É o preenchimento de fato de um template, feito por turma. Quem cria também é quem submete.</p>
+
+      <div class="card card-accent" style="--accent:var(--exec)">
+        <h3>Ciclo de status</h3>
+        <p style="margin:0">
+          <span class="status s-draft">DRAFT</span> → rascunho recém-criado
+          &nbsp;·&nbsp; <span class="status s-submitted">SUBMITTED</span> → enviado, com score calculado
+          &nbsp;·&nbsp; <span class="status s-canceled">CANCELED</span> → cancelado (só a partir de SUBMITTED)
+        </p>
+      </div>
+
+      <div class="grid2">
+        <div class="rule-card">
+          <span class="rule-icon">passo 1</span>
+          <h4>Criar rascunho</h4>
+          <p>Informe template, sala, turma e tipo (<code class="inline">ARRIVAL</code> ou <code class="inline">POST_BREAK</code>). O <code class="inline">period</code> não é enviado — a API deriva sozinha a partir do turno da turma.</p>
+        </div>
+        <div class="rule-card">
+          <span class="rule-icon">passo 2</span>
+          <h4>Responder e enviar</h4>
+          <p>Cada item respondido recebe <code class="inline">COMPLIANT</code> ou <code class="inline">NON_COMPLIANT</code>. Itens obrigatórios do template precisam de resposta.</p>
+        </div>
+        <div class="rule-card">
+          <span class="rule-icon">opcional</span>
+          <h4>Cancelar</h4>
+          <p>Só é possível cancelar uma execução já <span class="status s-submitted">SUBMITTED</span>. Quem criou ou a gestão (SENAI/WEG) pode cancelar.</p>
+        </div>
+        <div class="rule-card">
+          <span class="rule-icon">opcional</span>
+          <h4>Editar respostas depois de enviado</h4>
+          <p>Disponível para professor/representante da turma ou gestão, somente com a execução em <span class="status s-submitted">SUBMITTED</span>. Recalcula o score e pode abrir novas pendências.</p>
+        </div>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-head">
+          <span class="method m-post">POST</span>
+          <span class="endpoint-path">/api/checklist-executions/drafts</span>
+          <span class="endpoint-title">Criar rascunho</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="endpoint-cols">
+            <div>
+              <h4>Corpo da requisição</h4>
+              <pre>{
+  "templateId": "...",
+  "roomId": "...",
+  "classId": "...",
+  "checklistType": "ARRIVAL"
+}</pre>
+            </div>
+            <div>
+              <h4>Validações aplicadas</h4>
+              <div class="resp-list">
+                <div class="resp-row"><span class="resp-code rc-4">404</span> Template, sala ou turma não encontrados</div>
+                <div class="resp-row"><span class="resp-code rc-4">409</span> Template não ativo ou checklist duplicado</div>
+                <div class="resp-row"><span class="resp-code rc-4">403</span> Sem permissão na turma</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-head">
+          <span class="method m-post">POST</span>
+          <span class="endpoint-path">/api/checklist-executions/{executionId}/submit</span>
+          <span class="endpoint-title">Submeter execução</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="endpoint-cols">
+            <div>
+              <h4>Corpo da requisição</h4>
+              <pre>{
+  "answers": [
+    {
+      "itemKey": "quadro",
+      "value": "COMPLIANT",
+      "observation": null,
+      "answeredAt": "2026-06-17T12:00:00Z"
+    },
+    {
+      "itemKey": "iluminacao",
+      "value": "NON_COMPLIANT",
+      "observation": "Lâmpada queimada",
+      "answeredAt": "2026-06-17T12:01:00Z"
+    }
+  ]
+}</pre>
+            </div>
+            <div>
+              <h4>O que acontece no envio</h4>
+              <ul style="margin-top:0;">
+                <li>Score de conformidade é calculado</li>
+                <li>Status muda para <span class="status s-submitted">SUBMITTED</span></li>
+                <li>Itens <code class="inline">NON_COMPLIANT</code> geram pendências</li>
+                <li>Só funciona dentro da janela de envio, se configurada</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-head">
+          <span class="method m-patch">PATCH</span>
+          <span class="endpoint-path">/api/checklist-executions/{executionId}/cancel</span>
+          <span class="endpoint-title">Cancelar execução</span>
+        </div>
+        <div class="endpoint-body"><p style="margin:0">Exige status <span class="status s-submitted">SUBMITTED</span>. Resultado: <span class="status s-canceled">CANCELED</span>.</p></div>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-head">
+          <span class="method m-patch">PATCH</span>
+          <span class="endpoint-path">/api/checklist-executions/{executionId}/answers</span>
+          <span class="endpoint-title">Atualizar respostas (pós-envio)</span>
+        </div>
+        <div class="endpoint-body"><p style="margin:0">Mesmo corpo do submit. Exige status <span class="status s-submitted">SUBMITTED</span>; recalcula score e pendências.</p></div>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-head">
+          <span class="method m-get">GET</span>
+          <span class="endpoint-path">/api/checklist-executions/history/class/{classId}</span>
+          <span class="endpoint-title">Histórico por turma</span>
+        </div>
+        <div class="endpoint-body"><p style="margin:0">Lista paginada apenas das execuções já <span class="status s-submitted">SUBMITTED</span> da turma, mais recentes primeiro.</p></div>
+      </div>
+    </section>
+
+    <!-- ============ MÓDULO: PENDÊNCIAS ============ -->
+    <section id="pendencias">
+      <h2><span class="num-tag">08</span><span style="color:var(--iss)">●</span> Pendências (Issues)</h2>
+      <p class="section-sub">Geradas automaticamente para cada item respondido como não conforme. Não existe endpoint para criação manual.</p>
+
+      <div class="grid2">
+        <div class="rule-card">
+          <span class="rule-icon">como nasce</span>
+          <h4>Criação automática</h4>
+          <p>No envio (ou edição pós-envio), cada resposta <code class="inline">NON_COMPLIANT</code> sem pendência já existente gera uma issue com prioridade <code class="inline">MEDIUM</code> e prazo de 7 dias.</p>
+        </div>
+        <div class="rule-card">
+          <span class="rule-icon">ciclo</span>
+          <h4>Status possíveis</h4>
+          <p><span class="status s-open">OPEN</span> · IN_PROGRESS · <span class="status s-resolved">RESOLVED</span> · VALIDATED · REOPENED · CANCELED — hoje só os fluxos de abertura e resolução estão implementados.</p>
+        </div>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-head">
+          <span class="method m-get">GET</span>
+          <span class="endpoint-path">/api/checklist-issues/execution/{executionId}</span>
+          <span class="endpoint-title">Listar pendências de uma execução</span>
+        </div>
+        <div class="endpoint-body"><p style="margin:0">Requer permissão de gestão ou vínculo operacional com a turma da execução.</p></div>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-head">
+          <span class="method m-patch">PATCH</span>
+          <span class="endpoint-path">/api/checklist-issues/{issueId}/resolve</span>
+          <span class="endpoint-title">Resolver pendência</span>
+        </div>
+        <div class="endpoint-body"><p style="margin:0">Apenas <span class="role-pill r-senai">SENAI</span>/<span class="role-pill r-weg">WEG</span>. Status vira <span class="status s-resolved">RESOLVED</span> e <code class="inline">resolvedAt</code> é preenchido.</p></div>
+      </div>
+    </section>
+
+    <!-- ============ REGRAS DE NEGÓCIO ============ -->
+    <section id="regras">
+      <h2><span class="num-tag">09</span>Regras de negócio importantes</h2>
+      <p class="section-sub">Comportamentos que valem para toda a API e ajudam a entender respostas inesperadas.</p>
+
+      <div class="grid2">
+        <div class="rule-card">
+          <span class="rule-icon">REGRA</span>
+          <h4>Período é calculado, não enviado</h4>
+          <p>O cliente nunca informa <code class="inline">period</code>. A API deriva (MORNING/AFTERNOON/NIGHT) a partir do <code class="inline">shift</code> da turma + tipo de checklist, evitando duplicidade silenciosa por erro de cliente.</p>
+        </div>
+        <div class="rule-card">
+          <span class="rule-icon">REGRA</span>
+          <h4>Sem checklist duplicado</h4>
+          <p>Não é permitido mais de um checklist para a mesma combinação de turma, sala, período, dia e tipo.</p>
+        </div>
+        <div class="rule-card">
+          <span class="rule-icon">REGRA</span>
+          <h4>Não conforme exige observação</h4>
+          <p>Toda resposta <code class="inline">NON_COMPLIANT</code> precisa vir com <code class="inline">observation</code> preenchida — senão a submissão é rejeitada.</p>
+        </div>
+        <div class="rule-card">
+          <span class="rule-icon">REGRA</span>
+          <h4>Itens obrigatórios</h4>
+          <p>Todo item com <code class="inline">required: true</code> no template precisa de resposta no envio, senão a submissão falha.</p>
+        </div>
+        <div class="rule-card">
+          <span class="rule-icon">REGRA</span>
+          <h4>Chaves estáveis no schema</h4>
+          <p><code class="inline">section.key</code> e <code class="inline">item.key</code> precisam ser únicas dentro do template — usadas depois para casar respostas com os itens originais.</p>
+        </div>
+        <div class="rule-card">
+          <span class="rule-icon">REGRA</span>
+          <h4>Uma versão ativa por grupo</h4>
+          <p>Ativar uma versão de template desativa automaticamente qualquer outra versão ativa do mesmo grupo (<code class="inline">templateGroupId</code>).</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ ERROS ============ -->
+    <section id="erros">
+      <h2><span class="num-tag">10</span>Erros &amp; status HTTP</h2>
+      <p class="section-sub">Todas as respostas de erro seguem o mesmo formato: timestamp, status, mensagem e, quando aplicável, um mapa de campos inválidos.</p>
+
+      <div class="role-table-wrap">
+        <table>
+          <tr><th>Status</th><th>Quando acontece</th></tr>
+          <tr><td><span class="status s-canceled">400</span></td><td>Campo obrigatório ausente, JSON malformado, parâmetro de URL no formato errado.</td></tr>
+          <tr><td><span class="status s-canceled">401</span></td><td>Token ausente, expirado, mal assinado ou com claims inválidas.</td></tr>
+          <tr><td><span class="status s-open">403</span></td><td>Token válido, mas o perfil ou vínculo de turma não permite a ação.</td></tr>
+          <tr><td><span class="status s-canceled">404</span></td><td>Template, execução, pendência, sala, turma ou curso não encontrados.</td></tr>
+          <tr><td><span class="status s-open">405</span></td><td>Método HTTP não suportado na rota chamada.</td></tr>
+          <tr><td><span class="status s-open">409</span></td><td>Estado incompatível com a ação (template não está DRAFT/ACTIVE, checklist duplicado, registro alterado por outro usuário).</td></tr>
+          <tr><td><span class="status s-open">422</span></td><td>Fora da janela de envio configurada, ou template fora do status exigido pela edição.</td></tr>
+          <tr><td><span class="status s-canceled">500</span></td><td>Erro interno inesperado.</td></tr>
+          <tr><td><span class="status s-canceled">503</span></td><td>Hub ou banco de dados temporariamente indisponíveis.</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <!-- ============ TABELA DE ENDPOINTS ============ -->
+    <section id="endpoints">
+      <h2><span class="num-tag">11</span>Referência rápida de endpoints</h2>
+      <p class="section-sub">Todos os endpoints implementados até o momento, agrupados por módulo.</p>
+
+      <div class="ref-wrap">
+        <table>
+          <tr><th>Módulo</th><th>Método</th><th>Rota</th><th>Descrição</th></tr>
+
+          <tr><td><span class="mod-tag mt-tpl">templates</span></td><td><span class="method m-post" style="font-size:11px">POST</span></td><td><code class="inline">/api/checklist-templates</code></td><td>Criar template</td></tr>
+          <tr><td><span class="mod-tag mt-tpl">templates</span></td><td><span class="method m-patch" style="font-size:11px">PATCH</span></td><td><code class="inline">/api/checklist-templates/{id}/activate</code></td><td>Ativar template</td></tr>
+          <tr><td><span class="mod-tag mt-tpl">templates</span></td><td><span class="method m-patch" style="font-size:11px">PATCH</span></td><td><code class="inline">/api/checklist-templates/{id}</code></td><td>Editar template (DRAFT)</td></tr>
+          <tr><td><span class="mod-tag mt-tpl">templates</span></td><td><span class="method m-post" style="font-size:11px">POST</span></td><td><code class="inline">/api/checklist-templates/{id}/new-version</code></td><td>Nova versão (a partir de ACTIVE)</td></tr>
+          <tr><td><span class="mod-tag mt-tpl">templates</span></td><td><span class="method m-get" style="font-size:11px">GET</span></td><td><code class="inline">/api/checklist-templates/{id}</code></td><td>Buscar por ID</td></tr>
+          <tr><td><span class="mod-tag mt-tpl">templates</span></td><td><span class="method m-get" style="font-size:11px">GET</span></td><td><code class="inline">/api/checklist-templates</code></td><td>Listar todos</td></tr>
+
+          <tr><td><span class="mod-tag mt-win">janelas</span></td><td><span class="method m-put" style="font-size:11px">PUT</span></td><td><code class="inline">/api/submission-windows/classes/{classId}/{type}</code></td><td>Criar/atualizar janela</td></tr>
+          <tr><td><span class="mod-tag mt-win">janelas</span></td><td><span class="method m-get" style="font-size:11px">GET</span></td><td><code class="inline">/api/submission-windows</code></td><td>Listar todas</td></tr>
+          <tr><td><span class="mod-tag mt-win">janelas</span></td><td><span class="method m-get" style="font-size:11px">GET</span></td><td><code class="inline">/api/submission-windows/classes/{classId}</code></td><td>Listar por turma</td></tr>
+
+          <tr><td><span class="mod-tag mt-exec">execuções</span></td><td><span class="method m-post" style="font-size:11px">POST</span></td><td><code class="inline">/api/checklist-executions/drafts</code></td><td>Criar rascunho</td></tr>
+          <tr><td><span class="mod-tag mt-exec">execuções</span></td><td><span class="method m-post" style="font-size:11px">POST</span></td><td><code class="inline">/api/checklist-executions/{id}/submit</code></td><td>Submeter execução</td></tr>
+          <tr><td><span class="mod-tag mt-exec">execuções</span></td><td><span class="method m-patch" style="font-size:11px">PATCH</span></td><td><code class="inline">/api/checklist-executions/{id}/cancel</code></td><td>Cancelar execução</td></tr>
+          <tr><td><span class="mod-tag mt-exec">execuções</span></td><td><span class="method m-patch" style="font-size:11px">PATCH</span></td><td><code class="inline">/api/checklist-executions/{id}/answers</code></td><td>Atualizar respostas pós-envio</td></tr>
+          <tr><td><span class="mod-tag mt-exec">execuções</span></td><td><span class="method m-get" style="font-size:11px">GET</span></td><td><code class="inline">/api/checklist-executions/history/class/{classId}</code></td><td>Histórico por turma</td></tr>
+
+          <tr><td><span class="mod-tag mt-iss">pendências</span></td><td><span class="method m-get" style="font-size:11px">GET</span></td><td><code class="inline">/api/checklist-issues/execution/{id}</code></td><td>Listar por execução</td></tr>
+          <tr><td><span class="mod-tag mt-iss">pendências</span></td><td><span class="method m-patch" style="font-size:11px">PATCH</span></td><td><code class="inline">/api/checklist-issues/{id}/resolve</code></td><td>Resolver pendência</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <footer>
+      <p class="team">checklist-backend · v0.1.0 · Stack: Java 21, Spring Boot 4.0.6, PostgreSQL, Spring Security, Spring Data JPA, OpenFeign, Springdoc OpenAPI.</p>
+      <p>Guia gerado a partir do código-fonte do projeto (controllers, use cases, DTOs e regras de validação) — reflete exatamente o que está implementado até o momento.</p>
+    </footer>
+
+  </main>
+</div>
+</body>
+</html>
